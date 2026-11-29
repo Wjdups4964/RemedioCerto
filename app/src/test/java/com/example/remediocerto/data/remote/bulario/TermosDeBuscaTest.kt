@@ -35,7 +35,7 @@ class TermosDeBuscaTest {
     }
 
     @Test
-    fun `sem igual, fica com o primeiro; lista vazia devolve nulo`() {
+    fun `sem igual fica com o primeiro e lista vazia devolve nulo`() {
         val itens = listOf(BulaResumoDto(id = "omeprazol", nome = "Omeprazol"))
         assertEquals("omeprazol", escolherMelhor(itens, "omepra")?.id)
         assertNull(escolherMelhor(emptyList(), "x"))
