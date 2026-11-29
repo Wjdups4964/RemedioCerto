@@ -37,5 +37,11 @@
         <item name="materialButtonStyle">@style/Widget.RemedioCerto.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.RemedioCerto.Button.Outlined</item>
         <item name="bottomNavigationStyle">@style/Widget.RemedioCerto.BottomNav</item>
+
+        <!-- Letras maiores nas caixas de diálogo e nos campos de texto (no modo padrão as letras são reduzidas) -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.RemedioCerto.Dialogo</item>
+        <item name="textAppearanceBodyLarge">@style/Texto.CorpoGrande</item>
+        <item name="textAppearanceBodyMedium">@style/Texto.CorpoMedio</item>
+        <item name="textAppearanceBodySmall">@style/Texto.CorpoPequeno</item>
     </style>
 </resources>

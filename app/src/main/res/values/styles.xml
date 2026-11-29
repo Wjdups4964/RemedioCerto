@@ -94,6 +94,43 @@
         <item name="android:paddingEnd">76dp</item>
     </style>
 
+    <!-- Texto de apoio: campos de texto, listas e avisos -->
+    <style name="Texto.CorpoGrande" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Texto.CorpoMedio" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Texto.CorpoPequeno" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Caixas de diálogo (apagar remédio, confirmar dose...) -->
+    <style name="ThemeOverlay.RemedioCerto.Dialogo" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.RemedioCerto.Titulo</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MaterialAlertDialog.RemedioCerto.Corpo</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.RemedioCerto.Button.Dialogo</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.RemedioCerto.Button.Dialogo</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.RemedioCerto.Button.Dialogo</item>
+    </style>
+
+    <style name="MaterialAlertDialog.RemedioCerto.Titulo" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="MaterialAlertDialog.RemedioCerto.Corpo" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Widget.RemedioCerto.Button.Dialogo" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
     <!-- Subtítulo de seção dentro das telas -->
     <style name="Estilo.Secao" parent="">
         <item name="android:textColor">@color/rc_primaria_escura</item>
