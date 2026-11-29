@@ -37,7 +37,6 @@ No modo **Uso próprio**, a pessoa cadastra seus remédios e horários, recebe a
 | Modo de acessibilidade (letras grandes) | Pronto |
 | Tutorial no primeiro acesso, que pode ser revisto em Configurações | Pronto |
 | Farmácias próximas (abre o app de mapas já pesquisando farmácias) | Pronto |
-| Telas vazias com a mensagem centralizada | Pendente (com o Pedro) |
 | Exportar histórico em PDF e leitura em voz alta | Pendente |
 
 Entregas: **24/11** integração com o web service (entregue), **30/11** pré-apresentação, **07/12** apresentação dos pitches.
