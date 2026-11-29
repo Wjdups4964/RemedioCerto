@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -103,7 +104,9 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setupWithNavController(navController)
 
         avisosAtivos = perfil == Perfil.IDOSO
-        if (avisosAtivos) configurarAvisosDeDose()
+        // Os alarmes são dos remédios da própria conta e valem nos dois modos. Se só o modo "Uso próprio" os
+        // agendasse, quem entrasse já em "Acompanhante" (ex.: depois de sair e entrar) ficaria sem alarmes.
+        configurarAvisosDeDose()
         if (savedInstanceState == null) {
             if (Tutorial.precisaMostrar(this)) {
                 abrirTutorial.launch(Intent(this, TutorialActivity::class.java))
@@ -133,7 +136,7 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     Repositorios.medicamentos.observar()
-                        .catch { /* sem lista nova: os avisos já agendados continuam valendo */ }
+                        .catch { Log.e(AlarmeScheduler.TAG, "Não foi possível ler os medicamentos para agendar os avisos", it) }
                         .collect { AlarmeScheduler.atualizar(applicationContext, it) }
                 }
                 // Dose tomada (aqui no app, ou em outro aparelho): o alarme que ainda toca ou está

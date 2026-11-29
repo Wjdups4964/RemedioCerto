@@ -3,6 +3,8 @@ package com.example.remediocerto.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 import com.example.remediocerto.notification.NotificacaoHelper
 
 /**
@@ -13,12 +15,17 @@ class AlarmeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != AlarmeScheduler.ACAO_LEMBRETE) return
         val lembrete = intent.lerLembrete() ?: return
+        Log.i(AlarmeScheduler.TAG, "disparou: ${lembrete.nome} às ${lembrete.hora} (${lembrete.minutosAntes} min antes)")
 
         if (lembrete.minutosAntes == 0) {
             if (lembrete.adiadoPara > 0L) AgendaLocal.removerAdiados(context, lembrete.idNotificacao)
             val adiamento = AgendaLocal.lerMedicamentos(context)
                 .firstOrNull { it.id == lembrete.medicamentoId }?.adiamentoMin ?: ADIAMENTO_PADRAO_MIN
             NotificacaoHelper.mostrarAlarme(context, lembrete, adiamento)
+            // O som e a vibração ficam num serviço: não param ao tocar na notificação nem ao sair da tela do alarme.
+            if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                AlarmeService.iniciar(context, lembrete.idNotificacao)
+            }
         } else {
             NotificacaoHelper.mostrarLembrete(context, lembrete)
         }

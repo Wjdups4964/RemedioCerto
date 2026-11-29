@@ -7,6 +7,9 @@
     <!-- Alarme da hora de tomar -->
     <string name="notif_canal_alarme_nome">Alarme da hora de tomar</string>
     <string name="notif_canal_alarme_descricao">Toca e abre a tela do alarme na hora de tomar cada remédio.</string>
+    <string name="notif_canal_servico_nome">Alarme tocando</string>
+    <string name="notif_servico_titulo">Alarme de medicação tocando</string>
+    <string name="notif_servico_texto">Toque em Tomei ou Adiar para parar.</string>
     <string name="alarme_adiar_min">Adiar %1$d min</string>
     <string name="alarme_adiar_msg_min">Aviso adiado: toca de novo em %1$d minutos.</string>
 

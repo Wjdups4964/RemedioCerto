@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.example.remediocerto.data.model.Medicamento
 import com.example.remediocerto.ui.entrada.EntradaActivity
 import com.example.remediocerto.util.PermissoesHelper
@@ -15,6 +16,9 @@ import com.example.remediocerto.util.PermissoesHelper
  * tanto faz o que mudou (um remédio novo, um horário editado, um remédio apagado): é só chamar de novo.
  */
 object AlarmeScheduler {
+    /** Etiqueta das mensagens no Logcat do Android Studio (filtre por ela para ver o que foi agendado). */
+    const val TAG = "RemedioAlarme"
+
     const val ACAO_LEMBRETE = "com.example.remediocerto.LEMBRETE"
     const val EXTRA_MEDICAMENTO_ID = "medicamentoId"
     const val EXTRA_NOME = "nome"
@@ -69,7 +73,15 @@ object AlarmeScheduler {
 
         val lembretes = proximosLembretes(medicamentos, System.currentTimeMillis())
         val exato = PermissoesHelper.podeAgendarExato(app)
+        Log.i(
+            TAG,
+            "agendar [todos como despertador]: ${medicamentos.size} remédio(s), ${lembretes.size} aviso(s), alarme exato=$exato, " +
+                "primeiro aviso=${lembretes.firstOrNull()?.let { java.util.Date(it.disparaEm) }}"
+        )
         lembretes.forEach { agendarUm(app, alarmManager, it, exato) }
+        lembretes.take(3).forEach {
+            Log.i(TAG, "  agendado: ${it.nome} ${it.hora} (${it.minutosAntes} min antes) para ${java.util.Date(it.disparaEm)}")
+        }
         AgendaLocal.salvarCodigos(app, lembretes.map { it.codigo })
     }
 
@@ -79,17 +91,10 @@ object AlarmeScheduler {
             context, lembrete.codigo, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Os avisos de 10 e 5 minutos antes são aproximados de propósito. Com a tela apagada, o Android
-        // deixa cada app disparar só um alarme exato a cada 9 minutos, e essa vez precisa ser a do alarme.
-        if (lembrete.minutosAntes != 0) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, lembrete.disparaEm, pendente)
-            return
-        }
-
         try {
             if (exato) {
-                // Despertador: o Android não adia por economia de bateria e mostra o ícone de alarme
-                // na barra de status, igual ao app de Relógio.
+                // Despertador (vale para os avisos de 10 e 5 minutos antes e para o da hora): o Android não adia
+                // por economia de bateria nem limita a um por 9 minutos, como faz com os alarmes exatos comuns.
                 val info = AlarmManager.AlarmClockInfo(lembrete.disparaEm, telaInicial(context))
                 alarmManager.setAlarmClock(info, pendente)
             } else {

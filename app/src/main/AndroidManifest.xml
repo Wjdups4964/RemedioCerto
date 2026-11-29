@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- O alarme toca num serviço em primeiro plano, para o som não parar ao tocar na notificação. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:name=".RemedioCertoApp"
@@ -51,6 +54,11 @@
         <activity
             android:name=".ui.tutorial.TutorialActivity"
             android:exported="false" />
+
+        <service
+            android:name=".alarm.AlarmeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <receiver
             android:name=".alarm.AlarmeReceiver"

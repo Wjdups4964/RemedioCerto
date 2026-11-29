@@ -7,14 +7,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.remediocerto.R
 import com.example.remediocerto.alarm.AcaoDose
 import com.example.remediocerto.alarm.AcaoDoseReceiver
+import com.example.remediocerto.alarm.AlarmeService
 import com.example.remediocerto.alarm.Lembrete
 import com.example.remediocerto.alarm.comLembrete
 import com.example.remediocerto.data.model.Perfil
@@ -24,10 +23,13 @@ import com.example.remediocerto.ui.main.MainActivity
 /** Cria o canal de notificações e mostra os avisos de dose. */
 object NotificacaoHelper {
     const val CANAL_LEMBRETES = "lembretes_dose"
-    const val CANAL_ALARME = "alarme_dose"
+    // Canal novo (v2): o antigo tocava o som pela própria notificação, que o Android silencia ao tocar nela.
+    // Agora o som é do AlarmeService, e este canal só mostra o aviso, sem som.
+    const val CANAL_ALARME = "alarme_dose_v2"
+    private const val CANAL_ALARME_ANTIGO = "alarme_dose"
 
     // Se ninguém tocar em Tomei ou Adiar, o alarme para de tocar sozinho depois deste tempo.
-    private const val TEMPO_MAXIMO_ALARME_MS = 5 * 60 * 1000L
+    const val TEMPO_MAXIMO_ALARME_MS = 5 * 60 * 1000L
 
     /** Pode ser chamado quantas vezes quiser: se o canal já existe, o Android ignora. */
     fun criarCanal(context: Context) {
@@ -42,33 +44,32 @@ object NotificacaoHelper {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
 
-    /** Canal do alarme da hora da dose: som de alarme, vibração e tela cheia. Também é seguro chamar várias vezes. */
+    /** Canal do alarme da hora da dose: aviso em destaque e tela cheia, sem som (o som é do AlarmeService). */
     fun criarCanalAlarme(context: Context) {
-        val som = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
         val canal = NotificationChannel(
             CANAL_ALARME,
             context.getString(R.string.notif_canal_alarme_nome),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
             description = context.getString(R.string.notif_canal_alarme_descricao)
-            setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), som)
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0, 700, 400, 700, 400, 700)
+            setSound(null, null)
+            enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+        val gerenciador = context.getSystemService(NotificationManager::class.java)
+        gerenciador.deleteNotificationChannel(CANAL_ALARME_ANTIGO)
+        gerenciador.createNotificationChannel(canal)
     }
 
     fun cancelar(context: Context, idNotificacao: Int) {
         NotificationManagerCompat.from(context).cancel(idNotificacao)
+        // Dose respondida: o som e a vibração do alarme também param.
+        AlarmeService.parar(idNotificacao)
     }
 
     /**
-     * O alarme da hora de tomar: abre a tela do alarme por cima da tela bloqueada, toca e vibra repetidamente
-     * até alguém tocar em Tomei ou Adiar (ou até [TEMPO_MAXIMO_ALARME_MS]). Os mesmos dois botões ficam na
+     * O alarme da hora de tomar: abre a tela do alarme por cima da tela bloqueada. O som e a vibração são do
+     * [AlarmeService], que só para quando alguém toca em Tomei ou Adiar (ou até [TEMPO_MAXIMO_ALARME_MS]). Os mesmos dois botões ficam na
      * notificação, para quando o aparelho está em uso e o Android mostra só o aviso no topo da tela.
      */
     @SuppressLint("MissingPermission") // a permissão é conferida em areNotificationsEnabled()
@@ -110,9 +111,6 @@ object NotificacaoHelper {
             .addAction(0, context.getString(R.string.alarme_tomei), acaoDaDose(context, lembrete, adiamentoMin, AcaoDose.ACAO_TOMEI, 1))
             .addAction(0, context.getString(R.string.alarme_adiar_min, adiamentoMin), acaoDaDose(context, lembrete, adiamentoMin, AcaoDose.ACAO_ADIAR, 2))
             .build()
-        // Repete o som e a vibração até a notificação ser respondida ou sair.
-        notificacao.flags = notificacao.flags or Notification.FLAG_INSISTENT
-
         gerenciador.notify(lembrete.idNotificacao, notificacao)
     }
 
