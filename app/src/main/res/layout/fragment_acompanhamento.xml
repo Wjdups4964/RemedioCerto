@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -12,30 +13,41 @@
         android:layout_height="wrap_content"
         android:text="@string/acompanhamento_titulo" />
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/tvIdoso"
+        style="@style/Estilo.Secao"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/tvIdoso"
-            style="@style/Estilo.Secao"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:visibility="gone" />
+    <!-- Com 2 ou mais pessoas acompanhadas, uma opção para cada uma: um toque troca de pessoa. -->
+    <TextView
+        android:id="@+id/tvEscolher"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/acompanhamento_escolher"
+        android:textColor="@color/rc_texto_suave"
+        android:textSize="16sp"
+        android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTrocarIdoso"
-            style="@style/Widget.RemedioCerto.Button.Texto"
+    <HorizontalScrollView
+        android:id="@+id/rolagemIdosos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipsIdosos"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/acompanhamento_trocar"
-            android:visibility="gone" />
-    </LinearLayout>
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
 
     <TextView
         android:id="@+id/tvSomenteLeitura"
@@ -49,46 +61,58 @@
         android:textSize="@dimen/texto_corpo"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/tvSemDoses"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margem"
-        android:text="@string/acompanhamento_sem_doses"
-        android:textSize="@dimen/texto_corpo"
-        android:visibility="gone" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDoses"
+    <!-- Mensagens de "sem doses" e "sem vínculo" ficam no centro da área abaixo do título. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margem"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp"
-        android:visibility="gone" />
+        android:layout_weight="1">
 
-    <LinearLayout
-        android:id="@+id/grupoSemVinculo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDoses"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"
+            android:visibility="gone" />
 
         <TextView
-            android:id="@+id/tvSemVinculo"
+            android:id="@+id/tvSemDoses"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margem"
-            android:text="@string/acompanhamento_sem_vinculo"
-            android:textSize="@dimen/texto_corpo" />
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="@dimen/margem"
+            android:text="@string/acompanhamento_sem_doses"
+            android:textColor="@color/rc_texto_suave"
+            android:textSize="@dimen/texto_corpo"
+            android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnIrParaVinculo"
+        <LinearLayout
+            android:id="@+id/grupoSemVinculo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="@dimen/altura_botao"
-            android:layout_marginTop="@dimen/margem"
-            android:text="@string/acompanhamento_ir_para_vinculo" />
-    </LinearLayout>
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvSemVinculo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/margem"
+                android:text="@string/acompanhamento_sem_vinculo"
+                android:textColor="@color/rc_texto_suave"
+                android:textSize="@dimen/texto_corpo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnIrParaVinculo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/altura_botao"
+                android:layout_marginTop="@dimen/margem"
+                android:text="@string/acompanhamento_ir_para_vinculo" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

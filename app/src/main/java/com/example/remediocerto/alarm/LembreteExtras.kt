@@ -14,6 +14,7 @@ fun Intent.comLembrete(lembrete: Lembrete, adiamentoMin: Int? = null): Intent {
     putExtra(AlarmeScheduler.EXTRA_PREVISTO_EM, lembrete.previstoEm)
     putExtra(AlarmeScheduler.EXTRA_MINUTOS_ANTES, lembrete.minutosAntes)
     putExtra(AlarmeScheduler.EXTRA_ADIADO_PARA, lembrete.adiadoPara)
+    putExtra(AlarmeScheduler.EXTRA_SEM_SOM, lembrete.semSom)
     if (adiamentoMin != null) putExtra(AlarmeScheduler.EXTRA_ADIAMENTO_MIN, adiamentoMin)
     return this
 }
@@ -30,6 +31,7 @@ fun Intent.lerLembrete(): Lembrete? {
         previstoEm = getLongExtra(AlarmeScheduler.EXTRA_PREVISTO_EM, 0L),
         minutosAntes = getIntExtra(AlarmeScheduler.EXTRA_MINUTOS_ANTES, 0),
         adiadoPara = getLongExtra(AlarmeScheduler.EXTRA_ADIADO_PARA, 0L),
+        semSom = getBooleanExtra(AlarmeScheduler.EXTRA_SEM_SOM, false),
     )
 }
 

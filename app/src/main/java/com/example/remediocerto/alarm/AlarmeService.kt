@@ -57,7 +57,8 @@ class AlarmeService : Service() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         ativos += id
         handler.postDelayed({ remover(id) }, NotificacaoHelper.TEMPO_MAXIMO_ALARME_MS)
-        tocar()
+        // Alarme repetido depois de silenciar + adiar (se a pessoa pediu): só vibra, sem som.
+        if (!intent.getBooleanExtra(EXTRA_SEM_SOM, false)) tocar()
         vibrar()
         return START_NOT_STICKY
     }
@@ -66,6 +67,17 @@ class AlarmeService : Service() {
     private fun remover(id: Int) {
         ativos.remove(id)
         if (ativos.isEmpty()) encerrar()
+    }
+
+    /**
+     * Para só o som e a vibração. As doses continuam esperando resposta: o aviso e os botões Tomei e Adiar
+     * ficam como estão, e quem ainda não tomou segue podendo responder.
+     */
+    private fun silenciarTudo() {
+        // Guarda quais doses foram silenciadas: se a pessoa adiar, o alarme repetido pode vir sem som.
+        ativos.forEach { AgendaLocal.marcarSilenciado(this, it) }
+        ativos.clear()
+        encerrar()
     }
 
     private fun encerrar() {
@@ -163,6 +175,7 @@ class AlarmeService : Service() {
 
     companion object {
         private const val EXTRA_ID = "idNotificacaoDaDose"
+        private const val EXTRA_SEM_SOM = "semSom"
         private const val CANAL_SERVICO = "alarme_tocando"
         private const val ID_NOTIFICACAO_SERVICO = 7001
         private val PADRAO_VIBRACAO = longArrayOf(0, 700, 400, 700, 400, 700)
@@ -170,11 +183,19 @@ class AlarmeService : Service() {
         // Só existe enquanto o alarme toca. Tudo roda na thread principal, então não há disputa.
         private var instancia: AlarmeService? = null
 
-        /** Começa a tocar para esta dose. Chamado quando o alarme da hora dispara. */
-        fun iniciar(context: Context, idNotificacao: Int) {
+        /** Começa a tocar para esta dose (só vibrando, se [semSom]). Chamado quando o alarme da hora dispara. */
+        fun iniciar(context: Context, idNotificacao: Int, semSom: Boolean = false) {
             ContextCompat.startForegroundService(
-                context, Intent(context, AlarmeService::class.java).putExtra(EXTRA_ID, idNotificacao)
+                context,
+                Intent(context, AlarmeService::class.java)
+                    .putExtra(EXTRA_ID, idNotificacao)
+                    .putExtra(EXTRA_SEM_SOM, semSom)
             )
+        }
+
+        /** "Silenciar": para o som e a vibração de todas as doses que estão tocando, sem registrar nenhuma resposta. */
+        fun silenciar() {
+            instancia?.silenciarTudo()
         }
 
         /** Esta dose foi respondida: para o alarme se não houver outra dose esperando. */

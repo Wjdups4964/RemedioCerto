@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Excluir conta -->
+    <string name="excluir_conta">Excluir minha conta</string>
+    <string name="excluir_titulo">Excluir a conta?</string>
+    <string name="excluir_aviso">Isso apaga para sempre a sua conta, os seus remédios, o histórico de doses e os vínculos de acompanhamento. Não dá para desfazer.\n\nPara confirmar, digite a sua senha.</string>
+    <string name="excluir_cancelar">Cancelar</string>
+    <string name="excluir_confirmar">Excluir conta</string>
+    <string name="excluir_excluindo">Excluindo…</string>
+    <string name="excluir_erro_senha">Senha incorreta.</string>
+    <string name="excluir_feito">Conta excluída.</string>
+</resources>

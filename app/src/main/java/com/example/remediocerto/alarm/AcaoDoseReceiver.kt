@@ -12,6 +12,11 @@ class AcaoDoseReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val lembrete = intent.lerLembrete()
         Log.i(AlarmeScheduler.TAG, "botão da notificação: ${intent.action} (${lembrete?.nome})")
+        // Silenciar só para o som: a dose continua esperando Tomei ou Adiar.
+        if (intent.action == AcaoDose.ACAO_SILENCIAR) {
+            AlarmeService.silenciar()
+            return
+        }
         if (lembrete == null) return
         // Dá uns segundos para o registro ser gravado antes de o Android encerrar este receptor.
         val pendente = goAsync()

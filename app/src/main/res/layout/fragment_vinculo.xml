@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="@dimen/margem">
 
@@ -128,18 +129,29 @@
             android:layout_marginTop="@dimen/margem"
             android:text="@string/vinculo_lista_titulo" />
 
-        <TextView
-            android:id="@+id/tvListaVazia"
+        <!-- Ocupa o resto da tela: a mensagem de lista vazia fica no centro dessa área.
+             Com itens na lista, ela cresce e a tela rola normalmente. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_marginTop="8dp"
-            android:textSize="@dimen/texto_corpo" />
+            android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvVinculos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvVinculos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <TextView
+                android:id="@+id/tvListaVazia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="@dimen/margem"
+                android:textColor="@color/rc_texto_suave"
+                android:textSize="@dimen/texto_corpo" />
+        </FrameLayout>
     </LinearLayout>
 </ScrollView>

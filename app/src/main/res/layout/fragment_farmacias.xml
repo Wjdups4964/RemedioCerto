@@ -12,28 +12,84 @@
         android:layout_height="wrap_content"
         android:text="@string/farmacias_titulo" />
 
-    <TextView
-        android:id="@+id/tvTexto"
+    <!-- O conteúdo fica no centro da tela; se a letra estiver grande demais, a tela rola. -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margem"
-        android:text="@string/farmacias_texto"
-        android:textSize="@dimen/texto_corpo" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAbrirMapas"
-        style="@style/Widget.RemedioCerto.Button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margem"
-        android:minHeight="@dimen/altura_botao"
-        android:text="@string/farmacias_botao" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvDica"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margem"
-        android:text="@string/farmacias_dica"
-        android:textSize="16sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/farmacias_emoji"
+                android:textSize="72sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/farmacias_chamada"
+                android:textColor="@color/rc_texto"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTexto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/farmacias_texto"
+                android:textColor="@color/rc_texto_suave"
+                android:textSize="@dimen/texto_corpo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAbrirMapas"
+                style="@style/Widget.RemedioCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:minHeight="@dimen/altura_botao"
+                android:text="@string/farmacias_botao" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAbrir24h"
+                style="@style/Widget.RemedioCerto.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="@dimen/altura_botao"
+                android:text="@string/farmacias_botao_24h" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAbrirPopular"
+                style="@style/Widget.RemedioCerto.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="@dimen/altura_botao"
+                android:text="@string/farmacias_botao_popular" />
+
+            <TextView
+                android:id="@+id/tvDica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_destaque"
+                android:gravity="center"
+                android:padding="@dimen/margem"
+                android:text="@string/farmacias_dica"
+                android:textColor="@color/rc_primaria_escura"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

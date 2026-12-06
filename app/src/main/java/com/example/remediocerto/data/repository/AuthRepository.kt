@@ -3,14 +3,24 @@ package com.example.remediocerto.data.repository
 import com.example.remediocerto.data.model.Perfil
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
+import com.example.remediocerto.util.aguardar
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 /** Motivos de falha que a tela sabe explicar em português. */
 enum class ErroAuth { CREDENCIAIS, EMAIL_EM_USO, SENHA_FRACA, REDE, MUITAS_TENTATIVAS, OUTRO }
@@ -111,6 +121,63 @@ class AuthRepository(
     }
 
     fun sair() = auth.signOut()
+
+    /**
+     * Exclui a conta de vez. Confere a senha (o Firebase só exclui quem acabou de entrar), apaga os dados da
+     * pessoa no Firestore (vínculos, medicamentos, registros de dose e o perfil) e, por último, a conta do
+     * Firebase Authentication. Precisa de internet. "null" no erro significa que a conta foi excluída.
+     *
+     * Os convites gerados pela pessoa não são apagados aqui (as regras não deixam listar convites); eles
+     * vencem sozinhos em até 2 dias. Roda num escopo próprio para não parar se a tela for fechada ou girada.
+     */
+    fun excluirConta(senha: String, aoTerminar: (ErroAuth?) -> Unit) {
+        val usuario = auth.currentUser
+        val email = usuario?.email
+        if (usuario == null || email == null) return aoTerminar(ErroAuth.OUTRO)
+        escopoDaExclusao.launch {
+            val erro = try {
+                usuario.reauthenticate(EmailAuthProvider.getCredential(email, senha)).aguardar()
+                // Se a internet cair no meio, não fica esperando para sempre.
+                withTimeout(TEMPO_MAXIMO_EXCLUSAO_MS) { apagarDados(usuario.uid) }
+                usuario.delete().aguardar()
+                null
+            } catch (e: TimeoutCancellationException) {
+                ErroAuth.REDE
+            } catch (e: Exception) {
+                traduzir(e)
+            }
+            aoTerminar(erro)
+        }
+    }
+
+    // Apaga primeiro os dados, porque as regras só deixam mexer neles enquanto a pessoa ainda está logada.
+    // Source.SERVER: lê do servidor (e não do cache) para não deixar nada para trás; sem internet, falha.
+    private suspend fun apagarDados(uid: String) {
+        for (campo in listOf("idosoUid", "familiarUid")) {
+            val vinculos = db.collection("vinculos").whereEqualTo(campo, uid).get(Source.SERVER).aguardar()
+            apagarEmLotes(vinculos.documents.map { it.reference })
+        }
+        val raiz = db.collection("usuarios").document(uid)
+        for (subcolecao in listOf("medicamentos", "registros")) {
+            val documentos = raiz.collection(subcolecao).get(Source.SERVER).aguardar()
+            apagarEmLotes(documentos.documents.map { it.reference })
+        }
+        raiz.delete().aguardar()
+    }
+
+    // O Firestore aceita até 500 operações por lote.
+    private suspend fun apagarEmLotes(referencias: List<DocumentReference>) {
+        for (grupo in referencias.chunked(400)) {
+            val lote = db.batch()
+            grupo.forEach { lote.delete(it) }
+            lote.commit().aguardar()
+        }
+    }
+
+    private companion object {
+        const val TEMPO_MAXIMO_EXCLUSAO_MS = 40_000L
+        val escopoDaExclusao = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    }
 
     private fun traduzir(e: Exception): ErroAuth = when {
         e is FirebaseNetworkException -> ErroAuth.REDE

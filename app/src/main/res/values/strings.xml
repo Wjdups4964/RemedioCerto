@@ -90,7 +90,7 @@
 
     <!-- Farmácias -->
     <string name="farmacias_titulo">Farmácias próximas</string>
-    <string name="farmacias_texto">Toque no botão para abrir o Maps já mostrando as farmácias perto de você.</string>
+    <string name="farmacias_texto">Escolha uma opção e o Maps abre já mostrando os resultados perto de você.</string>
 
     <!-- Alarme -->
     <string name="alarme_titulo">Hora do remédio</string>

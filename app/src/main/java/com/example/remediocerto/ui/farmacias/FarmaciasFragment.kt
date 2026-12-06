@@ -8,13 +8,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import com.example.remediocerto.R
 import com.example.remediocerto.databinding.FragmentFarmaciasBinding
 
 /**
  * Em vez de desenhar um mapa dentro do app, abre o aplicativo de mapas do celular
- * já pesquisando "farmácia". O próprio Maps usa a localização do aparelho, então o app
+ * já pesquisando farmácias (perto, 24 horas ou Farmácia Popular). O próprio Maps usa a localização do aparelho, então o app
  * não precisa pedir permissão de localização nem de chave de API.
  */
 class FarmaciasFragment : Fragment() {
@@ -29,11 +30,13 @@ class FarmaciasFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnAbrirMapas.setOnClickListener { abrirMapas() }
+        binding.btnAbrirMapas.setOnClickListener { abrirMapas(R.string.farmacias_busca) }
+        binding.btnAbrir24h.setOnClickListener { abrirMapas(R.string.farmacias_busca_24h) }
+        binding.btnAbrirPopular.setOnClickListener { abrirMapas(R.string.farmacias_busca_popular) }
     }
 
-    private fun abrirMapas() {
-        val busca = Uri.encode(getString(R.string.farmacias_busca))
+    private fun abrirMapas(@StringRes textoDaBusca: Int) {
+        val busca = Uri.encode(getString(textoDaBusca))
         val geo = Uri.parse("geo:0,0?q=$busca")
         val tentativas = listOf(
             // 1º: o Google Maps, se estiver instalado.

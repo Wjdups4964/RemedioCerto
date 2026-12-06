@@ -11,5 +11,7 @@
     <string name="config_notif_ligadas">✓ Notificações ligadas</string>
     <string name="config_notif_desligadas">✕ Notificações desligadas: você não recebe os avisos</string>
     <string name="config_exato_ok">✓ Avisos no minuto certo</string>
+    <string name="config_manter_silenciado">Manter silenciado ao adiar</string>
+    <string name="config_manter_silenciado_ajuda">Se você silenciar o alarme e depois tocar em Adiar, o aviso que volta só vibra, sem som.</string>
     <string name="config_exato_falta">✕ Sem “Alarmes e lembretes”, os avisos podem atrasar alguns minutos</string>
 </resources>

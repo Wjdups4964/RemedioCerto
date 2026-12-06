@@ -17,6 +17,8 @@ internal object AgendaLocal {
     private const val CHAVE_PERGUNTOU_EXATO = "perguntou_alarme_exato"
     private const val CHAVE_ADIADOS = "adiados"
     private const val CHAVE_RESPONDIDOS = "respondidos"
+    private const val CHAVE_SILENCIADOS = "silenciados"
+    private const val CHAVE_MANTER_SILENCIADO = "manter_silenciado_ao_adiar"
     private const val UM_DIA_MS = 24 * 60 * 60 * 1000L
 
     private val gson = Gson()
@@ -77,6 +79,29 @@ internal object AgendaLocal {
     private fun respondidos(context: Context): Set<String> =
         prefs(context).getStringSet(CHAVE_RESPONDIDOS, emptySet()).orEmpty().toSet()
 
+    // Doses cujo alarme a pessoa silenciou (guardadas como "idDaNotificacao:instante", por um dia). Serve para
+    // o "Adiar" saber que o alarme repetido deve vir sem som, se a pessoa pediu isso em Configurações.
+    fun marcarSilenciado(context: Context, idNotificacao: Int) {
+        val limite = System.currentTimeMillis() - UM_DIA_MS
+        val recentes = silenciados(context).filter { it.substringAfter(':').toLongOrNull().let { t -> t != null && t > limite } }
+        prefs(context).edit()
+            .putStringSet(CHAVE_SILENCIADOS, recentes.toSet() + "$idNotificacao:${System.currentTimeMillis()}")
+            .apply()
+    }
+
+    fun foiSilenciado(context: Context, idNotificacao: Int): Boolean =
+        silenciados(context).any { it.substringBefore(':') == idNotificacao.toString() }
+
+    private fun silenciados(context: Context): Set<String> =
+        prefs(context).getStringSet(CHAVE_SILENCIADOS, emptySet()).orEmpty().toSet()
+
+    /** Configurações > "Manter silenciado ao adiar". Desligado por padrão. */
+    fun manterSilenciadoAoAdiar(context: Context) = prefs(context).getBoolean(CHAVE_MANTER_SILENCIADO, false)
+
+    fun escolherManterSilenciadoAoAdiar(context: Context, ligado: Boolean) {
+        prefs(context).edit().putBoolean(CHAVE_MANTER_SILENCIADO, ligado).apply()
+    }
+
     fun jaPerguntouAlarmeExato(context: Context) = prefs(context).getBoolean(CHAVE_PERGUNTOU_EXATO, false)
 
     fun marcarPerguntouAlarmeExato(context: Context) {
@@ -85,6 +110,6 @@ internal object AgendaLocal {
 
     /** Apaga os medicamentos e os alarmes guardados (ao sair da conta). Mantém só a pergunta já feita. */
     fun limpar(context: Context) {
-        prefs(context).edit().remove(CHAVE_MEDICAMENTOS).remove(CHAVE_CODIGOS).remove(CHAVE_ADIADOS).apply()
+        prefs(context).edit().remove(CHAVE_MEDICAMENTOS).remove(CHAVE_CODIGOS).remove(CHAVE_ADIADOS).remove(CHAVE_SILENCIADOS).apply()
     }
 }

@@ -28,6 +28,7 @@ object AlarmeScheduler {
     const val EXTRA_MINUTOS_ANTES = "minutosAntes"
     const val EXTRA_ADIADO_PARA = "adiadoPara"
     const val EXTRA_ADIAMENTO_MIN = "adiamentoMin"
+    const val EXTRA_SEM_SOM = "semSom"
 
     /** Guarda a lista de medicamentos no celular e reagenda os avisos. Chamado quando a lista muda. */
     fun atualizar(context: Context, medicamentos: List<Medicamento>) {
@@ -48,10 +49,14 @@ object AlarmeScheduler {
         AgendaLocal.limpar(app)
     }
 
-    /** "Adiar": o alarme da dose toca de novo daqui a [minutos] minutos. */
-    fun agendarAdiamento(context: Context, lembrete: Lembrete, minutos: Int) {
+    /** "Adiar": o alarme da dose toca de novo daqui a [minutos] minutos (só vibrando, se [semSom]). */
+    fun agendarAdiamento(context: Context, lembrete: Lembrete, minutos: Int, semSom: Boolean = false) {
         val app = context.applicationContext
-        val adiado = lembrete.copy(minutosAntes = 0, adiadoPara = System.currentTimeMillis() + minutos * 60_000L)
+        val adiado = lembrete.copy(
+            minutosAntes = 0,
+            adiadoPara = System.currentTimeMillis() + minutos * 60_000L,
+            semSom = semSom,
+        )
         agendarUm(app, app.getSystemService(AlarmManager::class.java), adiado, PermissoesHelper.podeAgendarExato(app))
         AgendaLocal.guardarAdiado(app, adiado.idNotificacao, adiado.codigo)
     }

@@ -66,4 +66,15 @@
         android:text="@string/alarme_adiar"
         android:textSize="@dimen/texto_alarme"
         app:cornerRadius="48dp" />
+
+    <!-- Para só o som e a vibração; a dose continua esperando Tomei ou Adiar. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSilenciar"
+        style="@style/Widget.RemedioCerto.Button.Texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margem"
+        android:minHeight="@dimen/altura_botao"
+        android:text="@string/alarme_silenciar"
+        android:textSize="@dimen/texto_titulo" />
 </LinearLayout>

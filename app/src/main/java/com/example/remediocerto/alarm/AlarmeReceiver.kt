@@ -24,7 +24,7 @@ class AlarmeReceiver : BroadcastReceiver() {
             NotificacaoHelper.mostrarAlarme(context, lembrete, adiamento)
             // O som e a vibração ficam num serviço: não param ao tocar na notificação nem ao sair da tela do alarme.
             if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-                AlarmeService.iniciar(context, lembrete.idNotificacao)
+                AlarmeService.iniciar(context, lembrete.idNotificacao, lembrete.semSom)
             }
         } else {
             NotificacaoHelper.mostrarLembrete(context, lembrete)

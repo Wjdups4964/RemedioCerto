@@ -2,11 +2,13 @@ package com.example.remediocerto.ui.alarme
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.remediocerto.R
 import com.example.remediocerto.alarm.AcaoDose
 import com.example.remediocerto.alarm.AgendaLocal
+import com.example.remediocerto.alarm.AlarmeService
 import com.example.remediocerto.alarm.adiamentoMin
 import com.example.remediocerto.alarm.lerLembrete
 import com.example.remediocerto.databinding.ActivityAlarmeBinding
@@ -30,6 +32,7 @@ class AlarmeActivity : AppCompatActivity() {
         mostrarDados()
         binding.btnTomei.setOnClickListener { tomei() }
         binding.btnAdiar.setOnClickListener { adiar() }
+        binding.btnSilenciar.setOnClickListener { silenciar() }
     }
 
     // Em alguns celulares a tela do alarme só aparece depois de desbloquear. Se a pessoa já respondeu
@@ -60,6 +63,14 @@ class AlarmeActivity : AppCompatActivity() {
         } else {
             getString(R.string.notif_texto_com_dose, lembrete.dose, lembrete.hora)
         }
+    }
+
+    // Para o som e a vibração, mas a dose continua esperando: ainda dá para tocar em Tomei ou Adiar depois.
+    private fun silenciar() {
+        AlarmeService.silenciar()
+        Toast.makeText(this, R.string.alarme_silenciado_msg, Toast.LENGTH_SHORT).show()
+        // Invisível (e não "gone") para os outros botões não mudarem de lugar.
+        binding.btnSilenciar.visibility = View.INVISIBLE
     }
 
     private fun tomei() {

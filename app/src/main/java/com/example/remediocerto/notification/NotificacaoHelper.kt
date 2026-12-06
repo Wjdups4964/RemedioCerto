@@ -110,6 +110,7 @@ object NotificacaoHelper {
             .setFullScreenIntent(telaDoAlarme, true)
             .addAction(0, context.getString(R.string.alarme_tomei), acaoDaDose(context, lembrete, adiamentoMin, AcaoDose.ACAO_TOMEI, 1))
             .addAction(0, context.getString(R.string.alarme_adiar_min, adiamentoMin), acaoDaDose(context, lembrete, adiamentoMin, AcaoDose.ACAO_ADIAR, 2))
+            .addAction(0, context.getString(R.string.alarme_silenciar), acaoDaDose(context, lembrete, adiamentoMin, AcaoDose.ACAO_SILENCIAR, 3))
             .build()
         gerenciador.notify(lembrete.idNotificacao, notificacao)
     }

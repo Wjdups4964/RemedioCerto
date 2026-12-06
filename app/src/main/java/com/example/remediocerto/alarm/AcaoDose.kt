@@ -14,6 +14,7 @@ import com.example.remediocerto.notification.NotificacaoHelper
 object AcaoDose {
     const val ACAO_TOMEI = "com.example.remediocerto.DOSE_TOMEI"
     const val ACAO_ADIAR = "com.example.remediocerto.DOSE_ADIAR"
+    const val ACAO_SILENCIAR = "com.example.remediocerto.DOSE_SILENCIAR"
 
     fun tomei(context: Context, lembrete: Lembrete) {
         // Primeiro tira o aviso da tela e para o som: a pessoa vê na hora que o toque funcionou, mesmo que
@@ -29,9 +30,12 @@ object AcaoDose {
     fun adiar(context: Context, lembrete: Lembrete, minutos: Int) {
         NotificacaoHelper.cancelar(context, lembrete.idNotificacao)
         AgendaLocal.marcarRespondido(context, lembrete.codigo)
-        AlarmeScheduler.agendarAdiamento(context, lembrete, minutos)
+        // Silenciou e adiou: se a pessoa pediu em Configurações, o alarme repetido só vibra, sem som.
+        val semSom = AgendaLocal.manterSilenciadoAoAdiar(context) &&
+            (lembrete.semSom || AgendaLocal.foiSilenciado(context, lembrete.idNotificacao))
+        AlarmeScheduler.agendarAdiamento(context, lembrete, minutos, semSom)
         registrar(lembrete, StatusDose.ADIADA)
-        Log.i(AlarmeScheduler.TAG, "Adiar $minutos min: ${lembrete.nome} às ${lembrete.hora}")
+        Log.i(AlarmeScheduler.TAG, "Adiar $minutos min: ${lembrete.nome} às ${lembrete.hora} (sem som: $semSom)")
     }
 
     private fun registrar(lembrete: Lembrete, status: StatusDose) {

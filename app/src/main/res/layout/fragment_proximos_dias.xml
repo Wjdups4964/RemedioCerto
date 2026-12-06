@@ -12,23 +12,30 @@
         android:layout_height="wrap_content"
         android:text="@string/proximos_titulo" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvProximos"
+    <!-- A mensagem de lista vazia fica no centro da área da lista. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margem"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/tvVazio"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="@dimen/margem"
-        android:text="@string/proximos_vazio"
-        android:textColor="@color/rc_texto_suave"
-        android:textSize="@dimen/texto_corpo"
-        android:visibility="gone" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProximos"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvVazio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="@dimen/margem"
+            android:text="@string/proximos_vazio"
+            android:textColor="@color/rc_texto_suave"
+            android:textSize="@dimen/texto_corpo"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

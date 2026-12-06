@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camada do tutorial guiado: fica por cima da tela inteira e impede toques no app enquanto o tutorial está aberto. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:elevation="24dp"
+    android:focusable="true">
+
+    <com.example.remediocerto.ui.tutorial.SpotlightView
+        android:id="@+id/spotlight"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Sempre no alto, com o mesmo tamanho em todos os passos: o TourGuiado mede o maior texto e fixa a altura
+         da área do texto, então os botões não mudam de lugar. A margem de cima (barra de status) também é
+         ajustada lá. Se algum texto não couber (letras muito grandes), só essa área rola. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cartao"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="40dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvPasso"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/rc_texto_suave"
+                    android:textSize="@dimen/texto_corpo" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPular"
+                    style="@style/Widget.RemedioCerto.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tutorial_pular" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/areaDoTexto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <LinearLayout
+                    android:id="@+id/conteudoDoTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvTitulo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/rc_primaria_escura"
+                        android:textSize="@dimen/texto_titulo"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTexto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingMultiplier="1.2"
+                        android:textColor="@color/rc_texto"
+                        android:textSize="@dimen/texto_corpo" />
+                </LinearLayout>
+            </ScrollView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnProximo"
+                style="@style/Widget.RemedioCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="@dimen/altura_botao"
+                android:text="@string/tutorial_proximo" />
+
+            <!-- Some no primeiro passo (a caixa encurta por baixo; o "Próximo", acima, não muda de lugar). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAnterior"
+                style="@style/Widget.RemedioCerto.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="@dimen/altura_botao"
+                android:text="@string/tutorial_anterior"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

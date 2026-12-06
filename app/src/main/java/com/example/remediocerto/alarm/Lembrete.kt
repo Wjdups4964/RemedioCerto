@@ -22,6 +22,8 @@ data class Lembrete(
     val minutosAntes: Int,
     /** Só no alarme repetido depois de "Adiar": o instante em que ele deve tocar (0 = não é um adiamento). */
     val adiadoPara: Long = 0L,
+    /** Só no alarme repetido depois de "Adiar" com o som silenciado: toca só a vibração, sem som. */
+    val semSom: Boolean = false,
 ) {
     /** Instante em que a notificação deve aparecer. */
     val disparaEm: Long get() = if (adiadoPara > 0L) adiadoPara else previstoEm - minutosAntes * 60_000L

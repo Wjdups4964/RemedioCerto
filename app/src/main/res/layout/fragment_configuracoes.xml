@@ -201,6 +201,22 @@
                         android:minHeight="@dimen/altura_botao"
                         android:text="@string/aviso_exato_botao"
                         android:visibility="gone" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchManterSilenciado"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margem"
+                        android:minHeight="@dimen/altura_botao"
+                        android:text="@string/config_manter_silenciado"
+                        android:textSize="@dimen/texto_corpo" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/config_manter_silenciado_ajuda"
+                        android:textColor="@color/rc_texto_suave"
+                        android:textSize="16sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

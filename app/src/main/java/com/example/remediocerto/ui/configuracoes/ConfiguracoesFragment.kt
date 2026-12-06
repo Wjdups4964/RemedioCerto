@@ -12,13 +12,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.remediocerto.R
+import com.example.remediocerto.alarm.AgendaLocal
 import com.example.remediocerto.alarm.AlarmeScheduler
 import com.example.remediocerto.data.model.Perfil
 import com.example.remediocerto.data.repository.AuthRepository
 import com.example.remediocerto.databinding.FragmentConfiguracoesBinding
 import com.example.remediocerto.ui.entrada.EntradaActivity
 import com.example.remediocerto.ui.main.MainActivity
-import com.example.remediocerto.ui.tutorial.TutorialActivity
 import com.example.remediocerto.util.ModoTema
 import com.example.remediocerto.util.PermissoesHelper
 import com.example.remediocerto.util.TamanhoFonte
@@ -60,6 +60,12 @@ class ConfiguracoesFragment : Fragment() {
             PermissoesHelper.intentAjusteAlarmeExato(requireContext())?.let { runCatching { startActivity(it) } }
         }
 
+        // "Manter silenciado ao adiar": só dispara quando a PESSOA toca na chave.
+        binding.switchManterSilenciado.isChecked = AgendaLocal.manterSilenciadoAoAdiar(requireContext())
+        binding.switchManterSilenciado.setOnClickListener {
+            AgendaLocal.escolherManterSilenciadoAoAdiar(requireContext(), binding.switchManterSilenciado.isChecked)
+        }
+
         // Modo de acessibilidade = letras grandes. Vale neste aparelho; ao mudar, a tela é recriada com o novo tamanho.
         binding.switchAcessibilidade.isChecked = TamanhoFonte.acessibilidadeAtiva(requireContext())
         // setOnClickListener (e não OnCheckedChange): só dispara quando a PESSOA toca na chave.
@@ -92,7 +98,7 @@ class ConfiguracoesFragment : Fragment() {
             findNavController().navigate(R.id.action_configuracoes_to_farmacias)
         }
         binding.btnTutorial.setOnClickListener {
-            startActivity(Intent(requireContext(), TutorialActivity::class.java))
+            (requireActivity() as MainActivity).iniciarTutorial()
         }
         // Sair encerra a sessão: para voltar, é preciso entrar de novo com e-mail e senha.
         // Os dados continuam salvos na conta.
