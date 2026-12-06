@@ -4,7 +4,7 @@ Aplicativo Android de lembrete e controle de medicação, com acompanhamento por
 
 No modo **Uso próprio**, a pessoa cadastra seus remédios e horários, recebe avisos antes da hora de tomar, ouve o alarme na hora e confirma cada dose. No modo **Acompanhante**, o familiar, depois de vinculado por um código, acompanha em tempo real, só para leitura, as doses do dia. Os dois modos ficam na mesma conta, e a troca é feita em Configurações.
 
-**Equipe:** Victor e Pedro. **Última atualização deste documento:** 29/11/2026.
+**Equipe:** Victor e Pedro. **Última atualização deste documento:** 06/12/2026.
 
 ## Sumário
 
@@ -30,13 +30,15 @@ No modo **Uso próprio**, a pessoa cadastra seus remédios e horários, recebe a
 | Histórico com resumo dos últimos 7 dias | Pronto |
 | Bula pelo web service (bulario-api na Vercel, com cache offline) | Pronto |
 | Avisos 10 min antes e 5 min antes da dose | Pronto |
-| Alarme na hora da dose: tela cheia, som e vibração até tocar em Tomei ou Adiar | Pronto |
+| Alarme na hora da dose: tela cheia, som e vibração até a pessoa responder (Tomei, Adiar ou Silenciar) | Pronto |
+| Silenciar o alarme (na tela e na notificação) e opção de manter o silêncio ao adiar | Pronto |
 | Dois modos na mesma conta (Uso próprio e Acompanhante), com troca em Configurações | Pronto |
-| Vínculo por código de convite, com acompanhamento em tempo real | Pronto |
+| Vínculo por código de convite, com acompanhamento em tempo real e escolha de quem ver quando há mais de um vínculo | Pronto |
 | Tema automático, claro e escuro | Pronto |
 | Modo de acessibilidade (letras grandes) | Pronto |
-| Tutorial no primeiro acesso, que pode ser revisto em Configurações | Pronto |
-| Farmácias próximas (abre o app de mapas já pesquisando farmácias) | Pronto |
+| Tutorial guiado sobre as telas reais, no primeiro acesso e quando a pessoa pedir em Ajustes | Pronto |
+| Farmácias próximas, 24 horas e Farmácia Popular (abre o app de mapas já pesquisando) | Pronto |
+| Excluir a conta (em Meu perfil, com senha), apagando os dados | Pronto |
 | Exportar histórico em PDF e leitura em voz alta | Pendente |
 
 Entregas: **24/11** integração com o web service (entregue), **30/11** pré-apresentação, **07/12** apresentação dos pitches.
@@ -45,16 +47,17 @@ Entregas: **24/11** integração com o web service (entregue), **30/11** pré-ap
 
 **Modo Uso próprio** (abas Hoje, Remédios, Histórico e Ajustes)
 
-- **Alarme:** na hora da dose o celular toca e vibra, mesmo com o app fechado e a tela bloqueada, até a pessoa tocar em Tomei ou Adiar (seção 8).
+- **Alarme:** na hora da dose o celular toca e vibra, mesmo com o app fechado e a tela bloqueada, até a pessoa responder. Tomei registra a dose, Adiar repete o alarme mais tarde e Silenciar para só o som e a vibração (seção 8).
 - **Hoje:** lista as doses do dia, atualizada em tempo real. Cada dose passa de "Próxima" para "Hora de tomar" e "Atrasada" sozinha. Os botões Tomei e Adiar só aparecem na hora da dose, e "Tomei" pede uma confirmação ("Sim, tomei") para um toque sem querer não registrar nada. O botão "Ver próximos dias" abre a lista até o fim do último tratamento.
 - **Remédios:** lista, cadastro e edição. O nome tem sugestões vindas da bula. Cada remédio tem dose, forma, observações, horários (fixos ou "a cada N horas" a partir da primeira dose), "a cada N dias", duração (uso contínuo ou por N dias, com data de início e de fim) e o tempo de adiamento (5, 10 ou 15 minutos).
 - **Detalhes:** dados do remédio, consulta da bula ("para que serve" e link da bula oficial da Anvisa), aviso de que o conteúdo não substitui a orientação médica, editar e apagar.
 - **Histórico:** resumo dos últimos 7 dias e as doses registradas agrupadas por dia.
-- **Ajustes:** modo de uso (Uso próprio ou Acompanhante), meu perfil (nome, nascimento, sexo e contato de emergência), vínculo com o acompanhante, situação dos avisos, modo de acessibilidade (letras grandes), aparência (automático, claro ou escuro), farmácias próximas (abre o app de mapas), tutorial e sair.
+- **Excluir conta:** em Ajustes > Meu perfil (nos dois modos). Pede a senha e apaga a conta e os dados, sem volta (seção 6).
+- **Ajustes:** modo de uso (Uso próprio ou Acompanhante), meu perfil (nome, nascimento, sexo e contato de emergência), vínculo com o acompanhante, situação dos avisos, opção de manter o alarme sem som depois de adiar, modo de acessibilidade (letras grandes), aparência (automático, claro ou escuro), farmácias próximas (abre o app de mapas), tutorial e sair.
 
 **Modo Acompanhante** (abas Acompanhamento e Ajustes)
 
-- **Acompanhamento:** doses de hoje da pessoa vinculada, em tempo real e somente leitura. Quem acompanha mais de uma pessoa troca entre elas na própria tela. O Acompanhante não cadastra nem altera os remédios de ninguém.
+- **Acompanhamento:** doses de hoje da pessoa vinculada, em tempo real e somente leitura. Quem acompanha mais de uma pessoa escolhe quem ver nos botões com os nomes, no alto da tela. O Acompanhante não cadastra nem altera os remédios de ninguém.
 - **Vínculo:** digita o código de 8 dígitos que a pessoa acompanhada gerou.
 
 ## 3. Arquitetura
@@ -77,8 +80,8 @@ Versões principais: Android Gradle Plugin 9.3.3, `minSdk` 26 (Android 8.0), `co
 |---|---|
 | **EntradaActivity** (LAUNCHER) | Aviso médico no primeiro uso, cadastro e login com e-mail e senha (mínimo de 8 caracteres), confirmação do e-mail, recuperação de senha. Quem já está logado vai direto para a `MainActivity`. |
 | **MainActivity** | Hospeda o `NavHostFragment` e a barra inferior, que muda conforme o modo. Mantém os alarmes atualizados nos dois modos, pede as permissões dos avisos no modo Uso próprio e abre o tutorial no primeiro acesso. |
-| **AlarmeActivity** | Tela do alarme por cima da tela bloqueada, com nome, dose e os botões grandes Tomei e Adiar. É aberta pela notificação de tela cheia na hora da dose. |
-| **TutorialActivity** | Passo a passo mostrado no primeiro acesso e sempre que a pessoa pedir em Configurações. |
+| **AlarmeActivity** | Tela do alarme por cima da tela bloqueada, com nome, dose e os botões grandes Tomei, Adiar e Silenciar. É aberta pela notificação de tela cheia na hora da dose. |
+| **TourGuiado** | Tutorial guiado: passa pelas abas de verdade, escurecendo a tela e iluminando a aba da vez (camada `SpotlightView`). Aparece no primeiro acesso e sempre que a pessoa pedir em Ajustes. |
 
 ### Fragments
 
@@ -90,11 +93,11 @@ Versões principais: Android Gradle Plugin 9.3.3, `minSdk` 26 (Android 8.0), `co
 | **CadastroMedicamentoFragment** | Cadastro e edição de remédio, com validação dos campos e sugestões de nome. |
 | **DetalhesMedicamentoFragment** | Dados do remédio, bula, editar e apagar. |
 | **HistoricoFragment** | Resumo da semana e doses por dia. |
-| **ConfiguracoesFragment** | Seções Modo de uso, Minha conta, Avisos dos remédios (só no modo Uso próprio), Leitura e aparência e Mais (farmácias, tutorial e sair). Mostra se os avisos vão funcionar e leva às configurações do Android quando falta permissão. |
-| **PerfilFragment** | Dados pessoais. Só o nome é obrigatório. |
+| **ConfiguracoesFragment** | Seções Modo de uso, Minha conta, Avisos dos remédios (só no modo Uso próprio, com a opção de manter o alarme sem som depois de adiar), Leitura e aparência e Mais (farmácias, tutorial e sair). Mostra se os avisos vão funcionar e leva às configurações do Android quando falta permissão. |
+| **PerfilFragment** | Dados pessoais. Só o nome é obrigatório. No fim da tela fica o botão **Excluir minha conta**, que pede a senha. |
 | **VinculoFragment** | Modo Uso próprio: gera o código e vê ou encerra vínculos. Modo Acompanhante: digita o código. |
-| **AcompanhamentoFragment** | Doses de hoje da pessoa vinculada, somente leitura. |
-| **FarmaciasFragment** | Botão que abre o app de mapas já pesquisando farmácias, sem pedir permissão de localização. |
+| **AcompanhamentoFragment** | Doses de hoje da pessoa vinculada, somente leitura. Com mais de um vínculo, mostra um botão com o nome de cada pessoa para escolher quem ver. |
+| **FarmaciasFragment** | Botões que abrem o app de mapas já pesquisando farmácias perto de mim, farmácias 24 horas e Farmácia Popular, sem pedir permissão de localização. |
 
 ### Fluxo
 
@@ -108,14 +111,14 @@ EntradaActivity ─► aviso médico ─► cadastro ou login ─► (e-mail con
 Hoje ─► Próximos dias
 Remédios ─► (+) Cadastro ─────────► salva e volta
          └─► item ─► Detalhes ─► Editar ─► Cadastro
-Ajustes ─► Modo de uso | Meu perfil | Vínculo | Farmácias | Tutorial | Sair
+Ajustes ─► Modo de uso | Meu perfil (com Excluir conta) | Vínculo | Farmácias | Tutorial | Sair
 Acompanhamento (sem vínculo) ─► Vínculo
 
-MainActivity ─(primeiro acesso)─► TutorialActivity
+MainActivity ─(primeiro acesso)─► TourGuiado (camada sobre as abas)
 
 AlarmManager ─► AlarmeReceiver ─► notificação (10 e 5 min antes) ou alarme (na hora)
 Alarme ─► notificação de tela cheia + AlarmeActivity + AlarmeService (som e vibração)
-       ─► Tomei (registra e para) | Adiar (registra, reagenda e para)
+       ─► Tomei (registra e para) | Adiar (registra, reagenda e para) | Silenciar (só para o som)
 BootReceiver ─► agenda os avisos de novo (reinício, atualização do app, mudança de fuso)
 ```
 
@@ -127,8 +130,8 @@ O pacote do projeto é `com.example.remediocerto`.
 app/src/main/java/com/example/remediocerto/
 ├── RemedioCertoApp.kt        Application: tema salvo, canal de notificação e repositórios
 ├── alarm/                    Lembrete.kt (quais avisos existem), AlarmeScheduler.kt (agenda no AlarmManager),
-│                             AgendaLocal.kt (cópia local dos remédios), AlarmeReceiver.kt, BootReceiver.kt,
-│                             AlarmeService.kt (som e vibração até responder), AcaoDose.kt e AcaoDoseReceiver.kt (Tomei e Adiar)
+│                             AgendaLocal.kt (cópia local dos remédios, das doses respondidas e das silenciadas), AlarmeReceiver.kt, BootReceiver.kt,
+│                             AlarmeService.kt (som e vibração até responder), AcaoDose.kt e AcaoDoseReceiver.kt (Tomei, Adiar e Silenciar)
 ├── notification/             NotificacaoHelper.kt (canal e notificações)
 ├── data/
 │   ├── Repositorios.kt       ponto único de acesso aos repositórios
@@ -166,8 +169,17 @@ vinculos/{idosoUid}_{familiarUid}    vínculo entre quem usa o app (idoso) e o a
 - O acompanhante vinculado **só lê** os medicamentos e os registros da pessoa acompanhada (não vê os dados pessoais) e perde o acesso na hora em que o vínculo é encerrado.
 - O código de convite tem 8 dígitos, vale 24 horas (`CONVITE_VALIDADE_HORAS`) e só pode ser usado uma vez. As regras aceitam no máximo 2 dias de validade. Quem decide a validade e o uso único é o servidor, com o relógio dele, e não o celular.
 - Ninguém lista convites: só dá para consultar um convite sabendo o código.
+- O vínculo pode ser apagado pelos dois lados (a pessoa acompanhada ou o acompanhante), o que também permite apagar tudo ao excluir a conta.
 
 As regras precisam ser **publicadas** no Console do Firebase (Firestore Database > Regras: colar o arquivo e tocar em "Publicar").
+
+### Excluir conta
+
+Em Ajustes > Meu perfil > **Excluir minha conta**. O app pede a senha (o Firebase só exclui uma conta depois de confirmar a identidade) e, com internet, apaga nesta ordem: os vínculos (como pessoa acompanhada e como acompanhante), os medicamentos, os registros de dose, o documento do usuário e, por último, a conta do Firebase Authentication (`AuthRepository.excluirConta`). Depois cancela os alarmes e volta para a tela de entrada. **Não dá para desfazer.**
+
+- Precisa de internet. Se a conexão cair no meio (o app desiste depois de 40 segundos), a conta continua existindo e dá para tentar de novo.
+- Os convites gerados pela pessoa não são apagados, porque as regras não deixam listar convites. Eles vencem sozinhos em até 2 dias.
+- Quem acompanhava a pessoa deixa de ver as doses dela, porque os vínculos são apagados.
 
 ### Cuidados
 
@@ -244,14 +256,14 @@ Para cada dose, o app avisa **10 minutos antes**, **5 minutos antes** e **na hor
 1. Quando o app abre, a `MainActivity` observa os medicamentos, nos dois modos. A cada mudança (remédio novo, horário editado, remédio apagado), o `AlarmeScheduler` recalcula os avisos dos **próximos 2 dias** e agenda cada um no `AlarmManager`. O agendamento usa `setAlarmClock` quando o app pode agendar alarmes exatos; sem essa permissão, usa `setAndAllowWhileIdle`, que o Android pode atrasar em alguns minutos. O cálculo respeita os mesmos dias do tratamento da tela Hoje ("a cada N dias", início e fim).
 2. O app guarda uma cópia dos medicamentos no próprio celular (`AgendaLocal`, em SharedPreferences). Assim os avisos funcionam sem internet e com o app fechado.
 3. Na hora marcada, o `AlarmeReceiver` age conforme o aviso e agenda de novo os próximos 2 dias. Nos avisos de 10 e 5 minutos, mostra uma notificação (os três avisos da mesma dose usam o mesmo id, então um troca o anterior; tocar nela abre a tela Hoje). Na hora da dose, mostra a notificação de tela cheia com os botões Tomei e Adiar, abre a `AlarmeActivity` por cima da tela bloqueada e inicia o `AlarmeService`.
-4. O som e a vibração ficam no `AlarmeService`, um serviço em primeiro plano, e não na notificação, porque o Android silencia o som de uma notificação quando a pessoa toca nela. O alarme só para quando a pessoa toca em Tomei ou Adiar (na notificação ou na tela do alarme), quando a dose é registrada de outro jeito (por exemplo, na tela Hoje) ou depois de 5 minutos sem resposta. Enquanto toca, aparece também uma notificação pequena e silenciosa, "Alarme de medicação tocando", exigida pelo Android.
-5. **Tomei** registra a dose como tomada. **Adiar** registra a dose como adiada e agenda um novo alarme para daqui a 5, 10 ou 15 minutos, conforme o cadastro do remédio; o adiamento vale só para aquela dose. Nos dois casos o alarme para e a notificação some.
+4. O som e a vibração ficam no `AlarmeService`, um serviço em primeiro plano, e não na notificação, porque o Android silencia o som de uma notificação quando a pessoa toca nela. O alarme para quando a pessoa toca em Tomei, Adiar ou Silenciar (na notificação ou na tela do alarme), quando a dose é registrada de outro jeito (por exemplo, na tela Hoje) ou depois de 5 minutos sem resposta. Enquanto toca, aparece também uma notificação pequena e silenciosa, "Alarme de medicação tocando", exigida pelo Android. **Silenciar** para só o som e a vibração: a dose continua esperando resposta, e os botões Tomei e Adiar seguem na notificação e na tela Hoje.
+5. **Tomei** registra a dose como tomada. **Adiar** registra a dose como adiada e agenda um novo alarme para daqui a 5, 10 ou 15 minutos, conforme o cadastro do remédio; o adiamento vale só para aquela dose. Nos dois casos o alarme para e a notificação some. Se a pessoa tinha silenciado antes de adiar, o alarme que volta toca com som, a não ser que ela ligue em Ajustes a opção **Manter silenciado ao adiar**: então o novo aviso só vibra e mostra a notificação, sem som.
 6. O `BootReceiver` agenda tudo de novo depois de reiniciar o celular, de atualizar o app ou de mudar o fuso horário.
-7. Ao sair da conta, todos os alarmes são cancelados e a cópia local é apagada.
+7. Ao sair da conta ou excluí-la, todos os alarmes são cancelados e a cópia local é apagada.
 
 **Permissões.** No Android 13 ou mais novo, o app pede permissão para mostrar notificações, e a permissão de alarmes exatos (`USE_EXACT_ALARM`) já vem liberada na instalação. No Android 12 e 12L, o app pergunta uma vez se a pessoa permite "Alarmes e lembretes" (sem isso, o Android pode atrasar os avisos em alguns minutos). Se faltar alguma permissão, a tela Ajustes mostra a situação e um botão que leva à tela certa do Android. A tela Hoje também mostra um aviso se as notificações estiverem desligadas.
 
-**Limites atuais.** Em alguns celulares (por exemplo, Xiaomi com HyperOS), mostrar a tela do alarme por cima da tela bloqueada exige permissões extras do fabricante. Sem elas, o alarme toca e a notificação mostra Tomei e Adiar, e a tela do alarme abre depois que a pessoa desbloqueia o celular. Alguns celulares (Xiaomi, Samsung e outros) também cancelam alarmes de apps fechados quando a economia de bateria está ativa.
+**Limites atuais.** Quando dois remédios têm o mesmo horário, o som toca uma vez só e a tela do alarme mostra um remédio de cada vez: depois de responder a um, a tela fecha, e o som continua até o outro ser respondido (pela notificação ou pela tela Hoje). Em alguns celulares (por exemplo, Xiaomi com HyperOS), mostrar a tela do alarme por cima da tela bloqueada exige permissões extras do fabricante. Sem elas, o alarme toca e a notificação mostra Tomei e Adiar, e a tela do alarme abre depois que a pessoa desbloqueia o celular. Alguns celulares (Xiaomi, Samsung e outros) também cancelam alarmes de apps fechados quando a economia de bateria está ativa.
 
 **Logs.** No Logcat do Android Studio, filtre por `RemedioAlarme` para acompanhar o agendamento e o disparo dos alarmes.
 
@@ -279,6 +291,10 @@ Para cada dose, o app avisa **10 minutos antes**, **5 minutos antes** e **na hor
 - **Servidor:** `cd bulario-api && npm test`.
 
 **Roteiro de teste dos avisos:** cadastre um remédio com horário uns 12 minutos à frente do relógio do celular, feche o app e bloqueie a tela. Os avisos devem chegar 10 min antes, 5 min antes e na hora. Na hora, o alarme deve tocar e vibrar até tocar em Tomei ou Adiar, mesmo depois de tocar no corpo da notificação. Para conferir os alarmes agendados: `adb shell dumpsys alarm | findstr remediocerto`. Para acompanhar no Logcat, filtre por `RemedioAlarme`.
+
+**Roteiro de teste do Silenciar:** com o alarme tocando, toque em Silenciar (na tela ou na notificação): o som e a vibração param e Tomei e Adiar continuam disponíveis. Ligue em Ajustes a opção "Manter silenciado ao adiar", silencie e toque em Adiar: o alarme que volta deve só vibrar. Com a opção desligada, ele volta com som.
+
+**Roteiro de teste de excluir conta:** use só uma conta de teste. Em Meu perfil, toque em Excluir minha conta e digite uma senha errada ("Senha incorreta."); depois digite a certa. O app deve voltar para a tela de entrada, o login com essa conta deve falhar e, no Console do Firebase, o usuário e os dados devem ter sumido.
 
 ## 11. Como contribuir (Git)
 
