@@ -39,7 +39,7 @@ No modo **Uso próprio**, a pessoa cadastra seus remédios e horários, recebe a
 | Tutorial guiado sobre as telas reais, no primeiro acesso e quando a pessoa pedir em Ajustes | Pronto |
 | Farmácias próximas, 24 horas e Farmácia Popular (abre o app de mapas já pesquisando) | Pronto |
 | Excluir a conta (em Meu perfil, com senha), apagando os dados | Pronto |
-| Exportar histórico em PDF e leitura em voz alta | Pendente |
+| Exportar o histórico em PDF e compartilhar | Pronto |
 
 Entregas: **24/11** integração com o web service (entregue), **30/11** pré-apresentação, **07/12** apresentação dos pitches.
 
@@ -51,7 +51,7 @@ Entregas: **24/11** integração com o web service (entregue), **30/11** pré-ap
 - **Hoje:** lista as doses do dia, atualizada em tempo real. Cada dose passa de "Próxima" para "Hora de tomar" e "Atrasada" sozinha. Os botões Tomei e Adiar só aparecem na hora da dose, e "Tomei" pede uma confirmação ("Sim, tomei") para um toque sem querer não registrar nada. O botão "Ver próximos dias" abre a lista até o fim do último tratamento.
 - **Remédios:** lista, cadastro e edição. O nome tem sugestões vindas da bula. Cada remédio tem dose, forma, observações, horários (fixos ou "a cada N horas" a partir da primeira dose), "a cada N dias", duração (uso contínuo ou por N dias, com data de início e de fim) e o tempo de adiamento (5, 10 ou 15 minutos).
 - **Detalhes:** dados do remédio, consulta da bula ("para que serve" e link da bula oficial da Anvisa), aviso de que o conteúdo não substitui a orientação médica, editar e apagar.
-- **Histórico:** resumo dos últimos 7 dias e as doses registradas agrupadas por dia.
+- **Histórico:** resumo dos últimos 7 dias e as doses registradas agrupadas por dia. O botão **Exportar em PDF** gera um relatório dos últimos 14 dias (resumo e doses, com a situação escrita por extenso) e abre a folha de compartilhar do Android (WhatsApp, e-mail, Drive...).
 - **Excluir conta:** em Ajustes > Meu perfil (nos dois modos). Pede a senha e apaga a conta e os dados, sem volta (seção 6).
 - **Ajustes:** modo de uso (Uso próprio ou Acompanhante), meu perfil (nome, nascimento, sexo e contato de emergência), vínculo com o acompanhante, situação dos avisos, opção de manter o alarme sem som depois de adiar, modo de acessibilidade (letras grandes), aparência (automático, claro ou escuro), farmácias próximas (abre o app de mapas), tutorial e sair.
 
@@ -92,7 +92,7 @@ Versões principais: Android Gradle Plugin 9.3.3, `minSdk` 26 (Android 8.0), `co
 | **MedicamentosFragment** | Lista de remédios, com botão para adicionar. |
 | **CadastroMedicamentoFragment** | Cadastro e edição de remédio, com validação dos campos e sugestões de nome. |
 | **DetalhesMedicamentoFragment** | Dados do remédio, bula, editar e apagar. |
-| **HistoricoFragment** | Resumo da semana e doses por dia. |
+| **HistoricoFragment** | Resumo da semana e doses por dia, com o botão Exportar em PDF (`HistoricoPdf`, que usa o `PdfDocument` do Android, sem biblioteca extra). |
 | **ConfiguracoesFragment** | Seções Modo de uso, Minha conta, Avisos dos remédios (só no modo Uso próprio, com a opção de manter o alarme sem som depois de adiar), Leitura e aparência e Mais (farmácias, tutorial e sair). Mostra se os avisos vão funcionar e leva às configurações do Android quando falta permissão. |
 | **PerfilFragment** | Dados pessoais. Só o nome é obrigatório. No fim da tela fica o botão **Excluir minha conta**, que pede a senha. |
 | **VinculoFragment** | Modo Uso próprio: gera o código e vê ou encerra vínculos. Modo Acompanhante: digita o código. |
@@ -184,6 +184,7 @@ Em Ajustes > Meu perfil > **Excluir minha conta**. O app pede a senha (o Firebas
 ### Cuidados
 
 - O `google-services.json` e o `local.properties` **não são versionados** (estão no `.gitignore`).
+- O PDF do histórico é criado no cache do app (só o último relatório fica guardado) e entregue por um `FileProvider` apenas ao app que a pessoa escolher no compartilhamento. Não precisa de permissão de armazenamento.
 - O app não calcula nem sugere doses. A dose é sempre a da receita.
 - O aviso de que o app não substitui a orientação médica aparece no primeiro uso e na tela de Detalhes.
 
@@ -291,6 +292,8 @@ Para cada dose, o app avisa **10 minutos antes**, **5 minutos antes** e **na hor
 - **Servidor:** `cd bulario-api && npm test`.
 
 **Roteiro de teste dos avisos:** cadastre um remédio com horário uns 12 minutos à frente do relógio do celular, feche o app e bloqueie a tela. Os avisos devem chegar 10 min antes, 5 min antes e na hora. Na hora, o alarme deve tocar e vibrar até tocar em Tomei ou Adiar, mesmo depois de tocar no corpo da notificação. Para conferir os alarmes agendados: `adb shell dumpsys alarm | findstr remediocerto`. Para acompanhar no Logcat, filtre por `RemedioAlarme`.
+
+**Roteiro de teste do PDF:** com doses no Histórico, toque em Exportar em PDF e escolha um app (por exemplo, Drive ou e-mail). Abra o arquivo: deve ter o nome da pessoa (se o perfil estiver preenchido), o período, o resumo e as doses por dia, cada uma com a situação por extenso. Sem doses no histórico, o botão não aparece.
 
 **Roteiro de teste do Silenciar:** com o alarme tocando, toque em Silenciar (na tela ou na notificação): o som e a vibração param e Tomei e Adiar continuam disponíveis. Ligue em Ajustes a opção "Manter silenciado ao adiar", silencie e toque em Adiar: o alarme que volta deve só vibrar. Com a opção desligada, ele volta com som.
 
