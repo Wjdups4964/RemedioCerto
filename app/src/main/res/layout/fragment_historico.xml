@@ -25,6 +25,17 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <!-- Só aparece quando há doses no histórico. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnExportarPdf"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="@dimen/altura_botao"
+        android:text="@string/historico_exportar_pdf"
+        android:visibility="gone" />
+
     <!-- A mensagem de lista vazia fica no centro da área da lista. -->
     <FrameLayout
         android:layout_width="match_parent"

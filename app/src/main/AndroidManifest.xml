@@ -51,6 +51,17 @@
             android:turnScreenOn="true"
             tools:targetApi="o_mr1" />
 
+        <!-- Entrega o PDF do histórico ao app que a pessoa escolher (WhatsApp, e-mail...), sem dar acesso às outras pastas. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/caminhos_arquivos" />
+        </provider>
+
         <service
             android:name=".alarm.AlarmeService"
             android:exported="false"

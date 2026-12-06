@@ -11,7 +11,6 @@ import com.example.remediocerto.R
 import com.example.remediocerto.databinding.ItemHistoricoBinding
 import com.example.remediocerto.util.aplicarSituacao
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -23,9 +22,6 @@ class HistoricoAdapter : ListAdapter<ItemHistorico, RecyclerView.ViewHolder>(Com
 
     private val local = Locale.forLanguageTag("pt-BR")
     private val formatoHora = DateTimeFormatter.ofPattern("HH:mm", local)
-    private val formatoDiaMes = DateTimeFormatter.ofPattern("dd/MM", local)
-    private val formatoDiaSemana = DateTimeFormatter.ofPattern("EEEE, dd/MM", local)
-    private val formatoDiaSemanaAno = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", local)
 
     override fun getItemViewType(position: Int) =
         if (getItem(position) is ItemHistorico.Dia) TIPO_DIA else TIPO_DOSE
@@ -43,7 +39,7 @@ class HistoricoAdapter : ListAdapter<ItemHistorico, RecyclerView.ViewHolder>(Com
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
-            is ItemHistorico.Dia -> (holder as DiaViewHolder).texto.text = rotuloDoDia(holder.itemView, item.dia)
+            is ItemHistorico.Dia -> (holder as DiaViewHolder).texto.text = rotuloDoDia(holder.itemView.context, item.dia)
             is ItemHistorico.Dose -> {
                 val binding = (holder as DoseViewHolder).binding
                 val dose = item.dose
@@ -59,18 +55,6 @@ class HistoricoAdapter : ListAdapter<ItemHistorico, RecyclerView.ViewHolder>(Com
                 }
                 binding.tvStatus.aplicarSituacao(dose.situacao)
             }
-        }
-    }
-
-    /** "Hoje, 20/11", "Ontem, 19/11" ou "Segunda-feira, 16/11" (com o ano, se for de outro ano). */
-    private fun rotuloDoDia(view: android.view.View, dia: LocalDate): String {
-        val hoje = LocalDate.now()
-        val contexto = view.context
-        return when {
-            dia == hoje -> contexto.getString(R.string.historico_hoje, dia.format(formatoDiaMes))
-            dia == hoje.minusDays(1) -> contexto.getString(R.string.historico_ontem, dia.format(formatoDiaMes))
-            else -> dia.format(if (dia.year == hoje.year) formatoDiaSemana else formatoDiaSemanaAno)
-                .replaceFirstChar { it.titlecase(local) }
         }
     }
 

@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withTimeoutOrNull
 
 class HistoricoViewModel : ViewModel() {
 
@@ -39,4 +41,9 @@ class HistoricoViewModel : ViewModel() {
     val resumo: StateFlow<ResumoSemana?> = doses
         .map { calcularResumoSemana(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Nome da pessoa para o cabeçalho do PDF; vazio se o perfil não foi preenchido (ou não deu para ler). */
+    suspend fun nomeDaPessoa(): String = withTimeoutOrNull(3_000) {
+        Repositorios.dadosPessoais.observar().catch { emit(null) }.firstOrNull()?.nome?.trim()
+    }.orEmpty()
 }
