@@ -30,14 +30,13 @@ No modo **Uso próprio**, a pessoa cadastra seus remédios e horários, recebe a
 | Histórico com resumo dos últimos 7 dias | Pronto |
 | Bula pelo web service (bulario-api na Vercel, com cache offline) | Pronto |
 | Avisos 10 min antes e 5 min antes da dose | Pronto |
-| Alarme na hora da dose: tela cheia, som e vibração até tocar em Tomei ou Adiar | Pronto (em alguns celulares, como Xiaomi, a tela do alarme só abre depois de desbloquear) |
+| Alarme na hora da dose: tela cheia, som e vibração até tocar em Tomei ou Adiar | Pronto |
 | Dois modos na mesma conta (Uso próprio e Acompanhante), com troca em Configurações | Pronto |
 | Vínculo por código de convite, com acompanhamento em tempo real | Pronto |
 | Tema automático, claro e escuro | Pronto |
 | Modo de acessibilidade (letras grandes) | Pronto |
 | Tutorial no primeiro acesso, que pode ser revisto em Configurações | Pronto |
 | Farmácias próximas (abre o app de mapas já pesquisando farmácias) | Pronto |
-| Telas vazias com a mensagem centralizada | Pendente (com o Pedro) |
 | Exportar histórico em PDF e leitura em voz alta | Pendente |
 
 Entregas: **24/11** integração com o web service (entregue), **30/11** pré-apresentação, **07/12** apresentação dos pitches.
