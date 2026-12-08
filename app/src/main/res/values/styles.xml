@@ -61,15 +61,6 @@
         <item name="cornerRadius">28dp</item>
     </style>
 
-    <!-- Botão flutuante em coral, para chamar a atenção -->
-    <style name="Widget.RemedioCerto.Fab" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
-        <item name="backgroundTint">@color/rc_coral</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="iconTint">@color/white</item>
-    </style>
-
     <!-- Barra de abas -->
     <style name="Widget.RemedioCerto.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="elevation">12dp</item>

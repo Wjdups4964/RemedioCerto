@@ -7,7 +7,6 @@
     <color name="rc_gradiente_inicio">#075A52</color>
     <color name="rc_gradiente_fim">#18A999</color>
     <color name="rc_coral">#E8553A</color>
-    <color name="rc_coral_claro">#FFE3DB</color>
     <color name="rc_amarelo">#FFC93C</color>
     <color name="rc_fundo">#F1F8F7</color>
     <color name="rc_superficie">#FFFFFF</color>
@@ -29,12 +28,5 @@
     <color name="rc_perdida">#B3261E</color>
     <color name="rc_perdida_fundo">#FDE2E4</color>
 
-    <!-- Cores antigas do modelo, mantidas para não quebrar referências -->
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

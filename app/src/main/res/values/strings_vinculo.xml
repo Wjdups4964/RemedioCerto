@@ -25,7 +25,6 @@
 
     <!-- Acompanhamento (modo Acompanhante) -->
     <string name="acompanhamento_acompanhando">Acompanhando: %1$s</string>
-    <string name="acompanhamento_trocar">Trocar</string>
     <string name="acompanhamento_escolher">Quem você quer ver?</string>
     <string name="acompanhamento_sem_doses">Nenhuma dose prevista para hoje.</string>
     <string name="acompanhamento_sem_vinculo">Você ainda não acompanha ninguém. Peça o código de convite à pessoa e digite na tela de Vínculo.</string>
